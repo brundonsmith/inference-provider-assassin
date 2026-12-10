@@ -55,7 +55,7 @@ import Testing
 
     @Test func title() {
         #expect(Display.title(totalBytes: 5036 << 20) == "Inference Provider: 4.9GB")
-        #expect(Display.title(totalBytes: nil) == "Inference Provider: not running")
+        #expect(Display.title(totalBytes: nil) == "Inference Provider: N/A")
     }
 }
 

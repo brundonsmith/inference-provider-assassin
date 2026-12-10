@@ -67,7 +67,7 @@ public enum Display {
 
     /// The menu bar title. `nil` total means the process isn't running.
     public static func title(totalBytes: UInt64?) -> String {
-        let value = totalBytes.map(format(bytes:)) ?? "not running"
+        let value = totalBytes.map(format(bytes:)) ?? "N/A"
         return "\(Target.displayName): \(value)"
     }
 }
