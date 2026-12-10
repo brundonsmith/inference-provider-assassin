@@ -33,6 +33,17 @@ private struct MenuContent: View {
 
         Divider()
 
+        @Bindable var monitor = monitor
+        Picker(AutoKill.menuLabel(thresholdGB: monitor.autoKillThresholdGB), selection: $monitor.autoKillThresholdGB) {
+            Text("Off").tag(Int?.none)
+            ForEach(AutoKill.thresholdOptionsGB, id: \.self) { gb in
+                Text("Above \(gb)GB").tag(Int?.some(gb))
+            }
+        }
+        if let lastAutoKill = monitor.lastAutoKill {
+            Text("Last auto-killed \(lastAutoKill.formatted(date: .omitted, time: .shortened))")
+        }
+
         Toggle("Launch at Login", isOn: Binding(
             get: { monitor.launchesAtLogin },
             set: { monitor.setLaunchesAtLogin($0) }

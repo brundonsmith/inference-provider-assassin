@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import AssassinCore
 
@@ -55,6 +56,33 @@ import Testing
     @Test func title() {
         #expect(Display.title(totalBytes: 5036 << 20) == "Inference Provider: 4.9GB")
         #expect(Display.title(totalBytes: nil) == "Inference Provider: not running")
+    }
+}
+
+@Suite struct AutoKilling {
+    let now = Date(timeIntervalSince1970: 1_000_000)
+
+    @Test func killsAtOrAboveThreshold() {
+        #expect(AutoKill.shouldKill(totalBytes: 4 << 30, thresholdGB: 4, now: now, snoozedUntil: nil))
+        #expect(AutoKill.shouldKill(totalBytes: 5 << 30, thresholdGB: 4, now: now, snoozedUntil: nil))
+        #expect(!AutoKill.shouldKill(totalBytes: (4 << 30) - 1, thresholdGB: 4, now: now, snoozedUntil: nil))
+    }
+
+    @Test func offOrNotRunning() {
+        #expect(!AutoKill.shouldKill(totalBytes: 10 << 30, thresholdGB: nil, now: now, snoozedUntil: nil))
+        #expect(!AutoKill.shouldKill(totalBytes: 10 << 30, thresholdGB: 0, now: now, snoozedUntil: nil))
+        #expect(!AutoKill.shouldKill(totalBytes: nil, thresholdGB: 4, now: now, snoozedUntil: nil))
+    }
+
+    @Test func respectsSnooze() {
+        let later = now.addingTimeInterval(60)
+        #expect(!AutoKill.shouldKill(totalBytes: 10 << 30, thresholdGB: 4, now: now, snoozedUntil: later))
+        #expect(AutoKill.shouldKill(totalBytes: 10 << 30, thresholdGB: 4, now: later, snoozedUntil: later))
+    }
+
+    @Test func labels() {
+        #expect(AutoKill.menuLabel(thresholdGB: nil) == "Auto-kill: Off")
+        #expect(AutoKill.menuLabel(thresholdGB: 4) == "Auto-kill: above 4GB")
     }
 }
 

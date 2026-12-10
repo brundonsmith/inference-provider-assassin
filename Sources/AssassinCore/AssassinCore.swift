@@ -72,6 +72,37 @@ public enum Display {
     }
 }
 
+// MARK: - Auto-kill
+
+public enum AutoKill {
+    /// Choices offered in the menu, in whole gigabytes.
+    public static let thresholdOptionsGB = [1, 2, 3, 4, 6, 8, 12]
+
+    /// After an auto-kill is cancelled (admin prompt dismissed) or fails,
+    /// wait this long before trying again, so we don't re-prompt every poll.
+    public static let snoozeAfterFailure: TimeInterval = 60 * 60
+
+    public static func thresholdBytes(gigabytes: Int) -> UInt64 {
+        UInt64(gigabytes) << 30
+    }
+
+    /// `thresholdGB` of nil means auto-kill is off.
+    public static func shouldKill(
+        totalBytes: UInt64?,
+        thresholdGB: Int?,
+        now: Date,
+        snoozedUntil: Date?
+    ) -> Bool {
+        guard let totalBytes, let thresholdGB, thresholdGB > 0 else { return false }
+        let snoozed = snoozedUntil.map { now < $0 } ?? false
+        return !snoozed && totalBytes >= thresholdBytes(gigabytes: thresholdGB)
+    }
+
+    public static func menuLabel(thresholdGB: Int?) -> String {
+        "Auto-kill: " + (thresholdGB.map { "above \($0)GB" } ?? "Off")
+    }
+}
+
 // MARK: - Killing
 
 /// Killing needs root, since the process belongs to `_modelmanagerd`.
