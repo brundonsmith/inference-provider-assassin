@@ -2,15 +2,11 @@
 
 A menu bar utility that shows the memory footprint of macOS's
 `TGOnDeviceInferenceProviderService` (the Apple Intelligence on-device model
-host, whose memory use can grow to many GB over a day or two) and lets you
-kill it in one click. The system relaunches it on demand.
+host, whose memory use can grow to many GB over a day or two, and is re-launched 
+by the system automatically when killed) and lets you
+kill it in one click and/or set a memory threshold for it to be auto-killed.
 
-The menu bar shows e.g. `Inference Provider: 4.9GB`. The menu has:
-
-- **Kill TGOnDeviceInferenceProviderService**
-- **Auto-kill** — Off, or kill automatically once usage goes above 1–12GB
-- **Launch at Login**
-- **Quit**
+![Screenshot](screenshot.png)
 
 Requires macOS 15+ and Swift 6 (Xcode or the command line tools).
 
